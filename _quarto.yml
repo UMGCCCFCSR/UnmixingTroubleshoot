@@ -1,0 +1,51 @@
+project:
+  type: website
+  output-dir: docs
+  render: 
+    - index.qmd
+    - course/index.qmd
+    - 001A*
+execute:
+  freeze: auto
+website:
+  google-analytics: "G-LZ35J3XE4D"
+  announcement: 
+    icon: info-circle
+    dismissable: true
+    content: "Unmixing Troubleshoot Examples from the UMGCCC Flow Cytometry Shared Resource"
+    type: info
+    position: below-navbar 
+  page-navigation: true 
+  title: "Unmixing Toubleshoot"
+  navbar:
+    logo: images/hex.svg
+    background: white
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Course"
+        href: course/index.qmd  
+    right:
+    - icon: youtube
+      href: https://www.youtube.com/@CytometryInR
+      aria-label: YouTube
+    - icon: github
+      href: https://github.com/UMGCCCFCSR/UnmixingTroubleshoot
+      aria-label: GitHub
+  sidebar:
+    style: floating
+    collapse-level: 1
+    contents:
+    - section: "Getting Started"
+      contents:
+      - text: "001A - HSPCs"
+        href: course/001A/index.qmd
+  page-footer: 
+   left: Made with [Quarto](https://quarto.org/)
+   right: |
+    ![AGPL-3.0](/images/AGPL3.png)
+    ![CC-BY-SA](/images/CCBYSA.png)
+format:
+  html:
+    css: styles.css
+
