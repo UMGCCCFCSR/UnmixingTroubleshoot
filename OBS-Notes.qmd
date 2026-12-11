@@ -1,0 +1,81 @@
+---
+title: "OBS Setup"
+author: "David Rach"
+date: 12-10-2026
+format: html
+---
+
+# Background
+
+The purpose of this .qmd file is to facilitate set up of the Visual/Audio in the future, should my settings be lost. 
+
+# Getting Started
+
+## Installing Required Software
+
+### OBS Studio
+
+Given we already work with it on the Linux side, for the recording, we will be using [OBS Studio](https://obsproject.com/) for the recordings. 
+
+To get started, go to the website
+
+![](images/01_OBS_Main.png)
+
+Proceed to download the installer and proceed with setup. 
+
+### Kdenlive
+
+Suprisingly, [Kdenlive]() also can be installed on Windows. Who knew! 
+
+![](images/02_Kdenlive.png)
+
+![](images/03_Kdenlive2.png)
+
+And from here, you are set. 
+
+## Setup Required Software
+
+In our case, we are using the Windows partition to the UMGCCC FCSR workstation. This is where we do analysis for all the flow cytometry related projects. After having gone through the installers, we are ready to get the recording elements up and running for OBS-studio. This will primarily focus on recording, rather than livestreaming, given that the computer is located in the lab, and the hummmm of running flow cytometers and users showing up randomly with questions is a regular occurrence. 
+
+### OBS Studio
+
+Upon starting the screen, we went through the specification that we are aiming to optimize for recordings, wanting to install just for us, etc. 
+
+Next steps, navigating to Sources, I proceeded to create a Display output both for my Main display as well as the secondary (left) monitor. From there, I added the FiFine microphore as the Audio Input. This works for Windows (despite this particular version not working on Debian Linux). However, need to remember to put it away when I am done, lest it follow its predecesor in a disappearance. I will leave the connection cord out though given the effort to connect/disconnect to the remaining USB slots. 
+
+Proceeded to rename each of the sources, and confirmed I can hear myself on the Audio. 
+
+Currently, looking at the sources, I see the following:
+
+![](images/04_SourcesTab.png)
+
+## Audio Input Filters
+
+Having plugged in my microphone (and turned on all the cytometers), I can hear the background noise, as well as the sounds of my keyboard being picked up. I am going to apply the finer filters that we had for the previous FiFine microphone. 
+
+![](images/05_Properties.png)
+
+![](images/06_Add.png)
+
+![](images/07_Options.png)
+
+### Noise Supression
+
+[Relevant YouTube](https://youtu.be/Jtt6CJIAB8I?t=143)
+
+![](images/08_NoiseSupression.png)
+
+### Expander
+
+![](images/09_ExpanderSettings.png)
+
+[Relevant YouTube](https://youtu.be/Jtt6CJIAB8I?t=159)
+
+### Limiter
+
+[](images/10_LimiterSettings.png)
+
+### Compressor()
+
+[](images/11_CompressorSettings.png)
+

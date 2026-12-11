@@ -1,0 +1,41 @@
+---
+title: "Luciernaga Checks"
+author: David Rach
+date: 12-10-2026
+format: html
+---
+
+# Background
+
+:::{.callout-tip title="What am I looking at?"}
+This is a [Quarto](https://quarto.org/) Markdown Document (.qmd), opened via the [Positron](https://positron.posit.co/) IDE. From it, we are able to run lines of [R code](https://www.r-project.org/), allowing us to utilize additional troubleshooting and signature visualization tools that we can be use to tackle the more problematic of our encountered unmixing issues. 
+:::
+
+:::{.callout-tip title="Workstation Set Up"}
+If you would like to follow along, please complete the [Workstation Setup](https://umgcccfcsr.github.io/CytometryInR/course/00_WorkstationSetup/) instructions for your respective computer operating system.  If you want to learn more about our Cytometry in R course, click [here](https://umgcccfcsr.github.io/CytometryInR/)
+:::
+For those who are 
+
+# Getting Started
+
+## Set Up
+
+```{r}
+#| eval: FALSE
+
+install.packages("remotes")
+install.packages("BiocManager")
+remotes::install_github("DavidRach/Luciernaga")
+
+# options(timeout = 600)
+```
+
+Get started
+
+```{r}
+library(Luciernaga)
+```
+
+```{r}
+InstrumentSettings <- Here
+```

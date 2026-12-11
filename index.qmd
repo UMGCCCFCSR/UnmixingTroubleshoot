@@ -14,6 +14,21 @@ sidebar: false
 
 # Getting Started
 
+Hello everyone! My name is David Rach, I am at the University of Maryland Greenebaum Comprehensive Cancer Center, in Baltimore, Maryland, and welcome to Unmixing Troubleshoot. 
+
+This is a new video series that we are putting out, aimed at flow cytometrist, who have completed the initial trainings on our spectral flow cytometers, who are currently running their own experimental samples, and are looking to improve their unmixing troubleshooting skills. 
+
+At our core, users will often struggle to identify the causes behind various unmixing errors that they encounter. Part of this arises from having not yet encountered enough of these issues, to build out their own general framework or mental model to enable troubleshooting. 
+
+Having previously been in their shoes, this video series aims to show how we tackle identifying and resolving unmixing issues for particular panels and datasets. We hope in the process, that in our explanations, you get a glimpse of our mental model, and that it helps you resolve any similar unmixing errors that you may encounter for your own datasets. 
+
+At our core, we only have Cytek Auroras, so for these walk-through examples we will be using the SpectroFlo software. If you are at another institution with spectral flow cytometers from a different manufacturer, the software will be different, but the general troubleshooting approaches will be either the same, or quite similar. 
+
+Separately, for particularly troublesome issues, where we have multiple autofluorescences and degrading tandem fluorophores causing havoc, we will also be using the free [R software]() for the additional diagnosis tools that it provides. Please see our [Cytometry in R]() course for additional details. 
+
+And with that, let us begin. 
+
+
 ![](images/YouTube.png){width="50%"}
 
 
