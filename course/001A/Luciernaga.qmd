@@ -106,5 +106,23 @@ Table <- FluorophoreMatrix(ThePanel, NumberDetectors = InstrumentNumberDetectors
 Table
 ```
 
+## Signatures
 
-And done
+```{r}
+#| code-fold: TRUE
+#| message: FALSE
+#| warning: FALSE
+TheseFluorophores <- ThePanel |> pull(Fluorophore)
+
+ReferenceData <- Luciernaga:::InstrumentReferences(InstrumentNumberDetectors) |>
+     filter(Fluorophore %in% TheseFluorophores) |> select(Fluorophore, Detector, AdjustedY) |>
+     tidyr::pivot_wider(names_from = "Detector", values_from="AdjustedY")
+
+ReferenceData$Fluorophore <- factor(ReferenceData$Fluorophore, levels=TheseFluorophores)
+ReferenceData <- ReferenceData|> arrange(Fluorophore)
+
+Plots <- VisualizeSignatures(data=ReferenceData,
+ columnname="Fluorophore", Normalize = FALSE)
+
+plotly::ggplotly(Plots)
+```
