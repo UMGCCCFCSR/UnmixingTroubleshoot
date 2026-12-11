@@ -18,6 +18,11 @@ For those who are
 
 # Getting Started
 
+```{r}
+FolderName <- "001A"
+InstrumentNumberDetectors <- 64
+```
+
 ## Set Up
 
 ```{r}
@@ -25,17 +30,65 @@ For those who are
 
 install.packages("remotes")
 install.packages("BiocManager")
+install.packages("dplyr")
+install.packages("purrr")
 remotes::install_github("DavidRach/Luciernaga")
 
 # options(timeout = 600)
 ```
 
-Get started
-
 ```{r}
 library(Luciernaga)
+library(dplyr)
 ```
 
 ```{r}
-InstrumentSettings <- Here
+StorageLocation <- file.path("C:", "Users", "User",
+ "Desktop", "UnmixingTroubleshoot", FolderName)
+
+OutputLocation <- file.path("C:", "Users", "User",
+ "Documents", "UnmixingTroubleshoot", "course", FolderName)
+
+DataFolder <- file.path(OutputLocation, "data")
+OutputsFolder <- file.path(OutputLocation, "outputs")
+RFolder <- file.path(OutputLocation, "R")
+```
+
+```{r}
+SpectroFloZips <- list.files(StorageLocation, pattern=".zip", full.names=TRUE)
+```
+
+```{r}
+ScriptFunctions <- list.files(RFolder, pattern=".R", full.names=TRUE)
+purrr::walk(.x=ScriptFunctions, .f=source)
+```
+
+```{r}
+#| eval: FALSE
+purrr::walk(.x=SpectroFloZips[1], .f=AllUsers, OutPath=DataFolder)
+```
+
+```{r}
+ExptFiles <- list.files(DataFolder, pattern=".Expt", full.names=TRUE)
+ThePanel <- purrr::map(.x=ExptFiles, .f=AntibodyLibrary)[[1]]
+ThePanel <- ThePanel |> select(Fluorophore, Antigen) |> mutate(Day=1)
+```
+
+Fixing Fluorophore Typos
+
+```{r}
+ThePanel <- ThePanel |> mutate(Fluorophore = case_when(
+    Fluorophore == "AF 647" ~ "Alexa Fluor 647",
+    Fluorophore == "AF 700" ~ "Alexa Fluor 700",
+    TRUE ~ Fluorophore
+))
+```
+
+
+```{r}
+Table <- FluorophoreMatrix(ThePanel, NumberDetectors = InstrumentNumberDetectors)
+```
+
+```{r}
+Table
 ```
