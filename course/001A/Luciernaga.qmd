@@ -26,6 +26,7 @@ InstrumentNumberDetectors <- 64
 ## Set Up
 
 ```{r}
+#| code-fold: TRUE
 #| eval: FALSE
 
 install.packages("remotes")
@@ -38,11 +39,15 @@ remotes::install_github("DavidRach/Luciernaga")
 ```
 
 ```{r}
+#| code-fold: TRUE
+#| warning: FALSE
+#| message: FALSE
 library(Luciernaga)
 library(dplyr)
 ```
 
 ```{r}
+#| code-fold: TRUE
 StorageLocation <- file.path("C:", "Users", "User",
  "Desktop", "UnmixingTroubleshoot", FolderName)
 
@@ -55,20 +60,26 @@ RFolder <- file.path(OutputLocation, "R")
 ```
 
 ```{r}
+#| code-fold: TRUE
 SpectroFloZips <- list.files(StorageLocation, pattern=".zip", full.names=TRUE)
 ```
 
 ```{r}
+#| code-fold: TRUE
 ScriptFunctions <- list.files(RFolder, pattern=".R", full.names=TRUE)
 purrr::walk(.x=ScriptFunctions, .f=source)
 ```
 
 ```{r}
+#| code-fold: TRUE
 #| eval: FALSE
 purrr::walk(.x=SpectroFloZips[1], .f=AllUsers, OutPath=DataFolder)
 ```
 
 ```{r}
+#| code-fold: TRUE
+#| message: FALSE
+#| warning: FALSE
 ExptFiles <- list.files(DataFolder, pattern=".Expt", full.names=TRUE)
 ThePanel <- purrr::map(.x=ExptFiles, .f=AntibodyLibrary)[[1]]
 ThePanel <- ThePanel |> select(Fluorophore, Antigen) |> mutate(Day=1)
@@ -86,9 +97,14 @@ ThePanel <- ThePanel |> mutate(Fluorophore = case_when(
 
 
 ```{r}
+#| code-fold: TRUE
 Table <- FluorophoreMatrix(ThePanel, NumberDetectors = InstrumentNumberDetectors)
 ```
 
 ```{r}
+#| echo: FALSE
 Table
 ```
+
+
+And done

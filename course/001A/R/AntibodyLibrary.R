@@ -42,7 +42,7 @@ AntibodyLibrary <- function(x){
     User <- xml2::xml_text(Info_child[xml2::xml_name(Info_child) == "CreatedBy"][[1]])
     # User
   
-    print(paste0(ExperimentName, " is ", Version))
+    #print(paste0("Experiment is ", Version))
 
     #CreationTime <- xml_text(Info_child[xml_name(Info_child) == "CreationTime"][[1]])
     #CreationTime <- lubridate::ymd_hms(CreationTime)
@@ -78,7 +78,7 @@ AntibodyLibrary <- function(x){
         #      return(Specimens)}
         # x <- TheLength[1] 
         #ReturnedDataset <- map(.x=TheLength, specimens=specimens, .f=GroupLevelHandler) |> bind_rows()
-        message("Skipping ", ExperimentName, " which is ", Version)
+        message("Skipping ", "Experiment which is ", Version)
         TheFluorLibrary <- NULL
         return(TheFluorLibrary)
     }
@@ -161,7 +161,7 @@ AntibodyLibrary <- function(x){
         #      return(Specimens)}
         # x <- TheLength[1] 
         #ReturnedDataset <- map(.x=TheLength, specimens=Specimens, .f=GroupLevelHandler) |> bind_rows()
-        message(ExperimentName, " which is ", Version, " is being skipped for now")
+        message("Experiment which is ", Version, " is being skipped for now")
         TheFluorLibrary <- NULL
         return(TheFluorLibrary)
       
