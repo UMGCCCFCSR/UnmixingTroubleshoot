@@ -5,6 +5,8 @@ project:
     - index.qmd
     - course/index.qmd
     - 001A*
+    - 002A*
+    - 003A*
 execute:
   freeze: auto
 website:
