@@ -257,6 +257,7 @@ Utility_Patchwork(x=ComparisonPlots, filename="SignatureComparisons",
 # Break The Glass
 
 ```{r}
+#| code-fold: TRUE
 WideCSV1 <- WideCSV1 |>
   dplyr::rename_with(~ paste0(.x, "-A"), .cols = where(is.numeric))
 
@@ -265,29 +266,50 @@ TheUnstained <- fcs_files[stringr::str_detect(fcs_files, "nstained")]
 TheSamples <- fcs_files[!stringr::str_detect(fcs_files, "nstained")]
 
 ResidualPlots <- purrr::map(.x=TheSamples[1], .f=OldFashionedUnmix, 
-    SignatureData=WideCSV1, returnType="residuals")
+    SignatureData=WideCSV1, returnType="residuals")[[1]]
 ```
 
 Residuals without any autofluorescence removal
 
 ```{r}
-plotly::ggplotly(ResidualPlots[[1]])
+#| code-fold: TRUE
+plotly::ggplotly(ResidualPlots)
 ```
 
 ```{r}
-data.frame(Detector=DetectorOrder) |> dplyr::mutate(NumericOrder = dplyr::row_number())
+#| code-fold: TRUE
+DetectorConversion <- data.frame(Detector=DetectorOrder) |>
+      dplyr::mutate(obs = dplyr::row_number())
 ```
 
 Possible missing
 
 ```{r}
+data <- ResidualPlots$data
+Leftovers <- dplyr::left_join(DetectorConversion, data, by="obs") |> select(-obs)
+Leftovers <- Leftovers |> tidyr::pivot_wider(names_from="Detector", values_from="rms")
+Leftovers <- Leftovers |> mutate(Fluorophore="Residuals") |>
+      relocate(Fluorophore, before=1)
+```
+
+```{r}
+MaybeThis <- QC_WhatsThis(x="Residuals", columnname = "Fluorophore", data=Leftovers, returnPlots=TRUE, NumberHits=5)
+```
+
+```{r}
+plotly::ggplotly(MaybeThis[[2]])
+```
+
+```{r}
+#| code-fold: TRUE
 Plot <- Luciernaga::QC_ReferenceLibrary("BUV737", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
 
 plotly::ggplotly(Plot)
 ```
 
 ```{r}
-Plot <- Luciernaga::QC_ReferenceLibrary("BV750", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
+#| code-fold: TRUE
+Plot <- Luciernaga::QC_ReferenceLibrary("cFluor BYG750", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
 
 plotly::ggplotly(Plot)
 ```
