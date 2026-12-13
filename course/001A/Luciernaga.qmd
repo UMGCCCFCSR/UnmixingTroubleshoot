@@ -187,3 +187,110 @@ kappa(ReferenceMatrix, exact=TRUE)
 ```
 
 
+# Break the Glass
+
+```{r}
+#| code-fold: TRUE
+TheCSV <- file.path(DataFolder, "Signatures.csv")
+TheCSV <- read.csv(TheCSV, check.names=FALSE)
+TheCSV <- TheCSV[1:(ncol(TheCSV)-1)]
+
+WideCSV <- t(TheCSV)
+
+DetectorNames <- ReferenceData |> dplyr::select(where(is.numeric)) |>
+     colnames()
+
+colnames(WideCSV) <- DetectorNames
+
+WideCSV <- WideCSV |> data.frame(check.names=FALSE) |>
+      tibble::rownames_to_column(var="Fluorophore")
+
+WideCSV1 <- WideCSV |>
+  tidyr::separate(Fluorophore, into = c("Antigen", "Fluorophore"),
+                  sep = " ", extra = "merge", fill = "right") 
+
+WideCSV1 <- WideCSV1 |> dplyr::relocate(Fluorophore, .before=Antigen)
+
+WideCSV <- WideCSV |>
+  dplyr::mutate(Fluorophore = sub("^[^ ]* ", "", Fluorophore))
+```
+
+Name fix
+
+```{r}
+#| code-fold: TRUE
+
+WideCSV <- WideCSV |> mutate(Fluorophore = case_when(
+    Fluorophore == "AF 647" ~ "Alexa Fluor 647",
+    Fluorophore == "AF 700" ~ "Alexa Fluor 700",
+    TRUE ~ Fluorophore
+))
+
+WideCSV2 <- WideCSV1 |> mutate(Fluorophore = case_when(
+    Fluorophore == "AF 647" ~ "Alexa Fluor 647",
+    Fluorophore == "AF 700" ~ "Alexa Fluor 700",
+    TRUE ~ Fluorophore
+))
+
+# WideCSV |> View()
+```
+
+```{r}
+#| code-fold: TRUE
+
+ReferenceData <- ReferenceData |> mutate(Source = "Reference") |>
+      relocate(Source, .after=Fluorophore)
+WideCSV <- WideCSV |> mutate(Source = "Experiment") |>
+      relocate(Source, .after=Fluorophore)
+
+Comparisons <- bind_rows(ReferenceData, WideCSV)
+
+ComparisonPlots <- purrr::map(.x=TheseFluorophores, .f=VisualizeSignatures,
+    characterColumns=c("Fluorophore", "Source"),
+    data=Comparisons, columnname="Fluorophore")
+
+Utility_Patchwork(x=ComparisonPlots, filename="SignatureComparisons",
+ outfolder=OutputsFolder, thecolumns=1, therows=4, NotListofList = TRUE,
+ returntype="pdf")
+```
+
+# Break The Glass
+
+```{r}
+WideCSV1 <- WideCSV1 |>
+  dplyr::rename_with(~ paste0(.x, "-A"), .cols = where(is.numeric))
+
+fcs_files <- list.files(DataFolder, pattern="fcs", full.names=TRUE)
+TheUnstained <- fcs_files[stringr::str_detect(fcs_files, "nstained")]
+TheSamples <- fcs_files[!stringr::str_detect(fcs_files, "nstained")]
+
+ResidualPlots <- purrr::map(.x=TheSamples[1], .f=OldFashionedUnmix, 
+    SignatureData=WideCSV1, returnType="residuals")
+```
+
+Residuals without any autofluorescence removal
+
+```{r}
+plotly::ggplotly(ResidualPlots[[1]])
+```
+
+```{r}
+data.frame(Detector=DetectorOrder) |> dplyr::mutate(NumericOrder = dplyr::row_number())
+```
+
+Possible missing
+
+```{r}
+Plot <- Luciernaga::QC_ReferenceLibrary("BUV737", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
+
+plotly::ggplotly(Plot)
+```
+
+```{r}
+Plot <- Luciernaga::QC_ReferenceLibrary("BV750", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
+
+plotly::ggplotly(Plot)
+```
+
+
+
