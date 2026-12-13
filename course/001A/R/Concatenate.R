@@ -9,8 +9,8 @@
 KeywordAppend <- function(x, y, metadata) {
   df <- y
   rownames(metadata) <- NULL
-  AddThisRow <- metadata |> filter(name %in% x)
-  ExpandedData <- bind_cols(df, AddThisRow)
+  AddThisRow <- metadata |> dplyr::filter(name %in% x)
+  ExpandedData <- dplyr::bind_cols(df, AddThisRow)
   return(ExpandedData)
 }
 
@@ -73,7 +73,7 @@ ColumnToKeyword <- function(x, data){
 ParameterUpdate <- function(flowFrame, NewColumns){
 	NewColumnLength <- ncol(NewColumns)
 	NewColumnNames <- colnames(NewColumns)
-	OldParameters <- pData(parameters(flowFrame))
+	OldParameters <- flowCore::pData(flowCore::parameters(flowFrame))
 	NewParameter <- max(as.integer(gsub("\\$P", "", rownames(OldParameters)))) + 1
 	NewParameter <- seq(NewParameter, length.out = NewColumnLength)
 	NewParameter <- paste0("$P", NewParameter)
@@ -157,7 +157,7 @@ Concatenate <- function(gs, subset, inverse.transform=TRUE, DownsampleCount,
 
   NewParameters <- ParameterUpdate(flowFrame=new_fcs, NewColumns=NewDataMatrix)
 
-  pd <- pData(parameters(new_fcs))
+  pd <- flowCore::pData(flowCore::parameters(new_fcs))
   pd <- rbind(pd, NewParameters)
   new_fcs@exprs <- cbind(exprs(new_fcs), NewDataMatrix)
   pData(parameters(new_fcs)) <- pd
@@ -176,7 +176,7 @@ Concatenate <- function(gs, subset, inverse.transform=TRUE, DownsampleCount,
     new_kw[paste0("flowCore_", i,"Rmin")] <- pd[[i,4]]
   }
   
-  UpdatedParameters <- parameters(new_fcs)
+  UpdatedParameters <- flowCore::parameters(new_fcs)
   UpdatedExprs <- exprs(new_fcs)
 
   UpdatedFCS <- new("flowFrame", exprs=UpdatedExprs, parameters=UpdatedParameters, description=new_kw)

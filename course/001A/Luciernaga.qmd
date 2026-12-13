@@ -3,6 +3,8 @@ title: "Luciernaga Checks"
 author: David Rach
 date: 12-10-2026
 format: html
+toc: true
+toc-depth: 5
 ---
 
 # Background
@@ -186,8 +188,125 @@ ReferenceMatrix <- ReferenceData |> select(where(is.numeric)) |> as.matrix()
 kappa(ReferenceMatrix, exact=TRUE)
 ```
 
+# Autofluorescence
 
-# Break the Glass
+```{r}
+#| code-fold: TRUE
+UnstainedPath <- file.path(DataFolder, "Unstained")
+if(!dir.exists(UnstainedPath)){dir.create(UnstainedPath)}
+
+Fluorophore <- "nstained"
+
+purrr::walk(.x=SpectroFloZips, .f=ReferencesLocate, OutPath=UnstainedPath, ThisOne=Fluorophore)
+```
+
+```{r}
+#| code-fold: TRUE
+unstained_fcs <- list.files(UnstainedPath, full.names=TRUE, pattern=".fcs", recursive=TRUE)
+unstained_fcs <- unstained_fcs[!duplicated(basename(unstained_fcs))]
+unstained_fcs
+```
+
+```{r}
+#| code-fold: TRUE
+#| warning: FALSE
+#| message: FALSE
+library(flowWorkspace)
+library(flowGate)
+```
+
+```{r}
+#| code-fold: TRUE
+#| warning: FALSE
+#| message: FALSE
+UnstainedCytoset <- load_cytoset_from_fcs(unstained_fcs, transformation=FALSE, truncate_max_range = FALSE)
+UnstainedGatingSet <- GatingSet(UnstainedCytoset)
+```
+
+```{r}
+#| code-fold: TRUE
+#| eval: FALSE
+
+CellGatingTable <- tibble::tribble(
+  ~filterId,    ~dims,                          ~subset,  
+  "scatter",    list("FSC-A", "SSC-A"),      "root",     
+  "singlets",   list("FSC-A", "FSC-H"),      "scatter"
+)
+
+flowGate::gs_apply_gating_strategy(UnstainedGatingSet, gating_strategy = CellGatingTable)
+
+flowGate::gs_to_openCyto(gs=UnstainedGatingSet, sample=1, outpath=OutputsFolder,
+ filename = "CellSetUpGates")
+```
+
+```{r}
+#| code-fold: TRUE
+UnstainedCytoset <- load_cytoset_from_fcs(unstained_fcs, transformation=FALSE, truncate_max_range = FALSE)
+UnstainedGatingSet <- GatingSet(UnstainedCytoset)
+
+# plot(UnstainedGatingSet)
+
+TheFullTemplate <- list.files(OutputsFolder, pattern="CellSetUpGates.csv", full.names=TRUE)
+#TheFullTemplate <- data.table::fread(TheFullTemplate)
+TheFullTemplate <- openCyto::gatingTemplate(TheFullTemplate)
+```
+
+```{r}
+#| code-fold: TRUE
+#| warning: FALSE
+#| message: FALSE
+openCyto::gt_gating(TheFullTemplate, UnstainedGatingSet)
+```
+
+```{r}
+#| code-fold: TRUE
+Updated <- pData(UnstainedGatingSet) |>
+    mutate(Type="Cells",
+     Fluorophore="scatter",
+     Antigen="Autofluorescence",
+     Detector="V7",
+     Negative="NoSubtraction")
+
+rownames(Updated) <- NULL
+```
+
+```{r}
+#| code-fold: TRUE
+# flowGate::gs_apply_gate_check(gs=UnstainedGatingSet, gate="scatter")
+
+Unstained1 <- LuciernagaIntegration(template=Updated[1,],
+ gs=UnstainedGatingSet, GuessSimilar=FALSE, Unstained=TRUE,
+ inverse.transform=FALSE)[[1]]
+```
+
+```{r}
+#| code-fold: TRUE
+plotly::ggplotly(Unstained1$LuciernagaQC_Signatures)
+```
+
+```{r}
+#| code-fold: TRUE
+plotly::ggplotly(Unstained1$LuciernagaQC_AmalgamatedPlot)
+```
+
+```{r}
+#| code-fold: TRUE
+Plot <- Unstained1$CosineSimilarityPlot
+StoreHere <- file.path(OutputsFolder, "TypicalAFCosinePlot.png")
+ggsave(plot=Plot, filename=StoreHere, width=12, height=12, units="in", dpi=600,)
+```
+
+![](outputs/TypicalAFCosinePlot.png)
+
+# Concatenate AF
+
+```{r}
+Concatenate(gs=UnstainedGatingSet, subset="root", addon="", DownsampleCount=10000000,
+  desiredCols=c("name"), returnType="fcs", filename = "UnstainedConcatenated",
+  StorageLocation = DataFolder, inverse.transform=FALSE)
+```
+
+# Break the Glass - Signatures
 
 ```{r}
 #| code-fold: TRUE
@@ -254,7 +373,7 @@ Utility_Patchwork(x=ComparisonPlots, filename="SignatureComparisons",
  returntype="pdf")
 ```
 
-# Break The Glass
+# Break The Glass - Residuals
 
 ```{r}
 #| code-fold: TRUE
@@ -280,11 +399,14 @@ plotly::ggplotly(ResidualPlots)
 #| code-fold: TRUE
 DetectorConversion <- data.frame(Detector=DetectorOrder) |>
       dplyr::mutate(obs = dplyr::row_number())
+
+DetectorConversion 
 ```
 
 Possible missing
 
 ```{r}
+#| code-fold: TRUE
 data <- ResidualPlots$data
 Leftovers <- dplyr::left_join(DetectorConversion, data, by="obs") |> select(-obs)
 Leftovers <- Leftovers |> tidyr::pivot_wider(names_from="Detector", values_from="rms")
@@ -293,10 +415,12 @@ Leftovers <- Leftovers |> mutate(Fluorophore="Residuals") |>
 ```
 
 ```{r}
+#| code-fold: TRUE
 MaybeThis <- QC_WhatsThis(x="Residuals", columnname = "Fluorophore", data=Leftovers, returnPlots=TRUE, NumberHits=5)
 ```
 
 ```{r}
+#| code-fold: TRUE
 plotly::ggplotly(MaybeThis[[2]])
 ```
 
@@ -313,6 +437,3 @@ Plot <- Luciernaga::QC_ReferenceLibrary("cFluor BYG750", returnPlots = TRUE, Num
 
 plotly::ggplotly(Plot)
 ```
-
-
-
