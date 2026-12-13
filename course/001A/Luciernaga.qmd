@@ -8,19 +8,21 @@ format: html
 # Background
 
 :::{.callout-tip title="What am I looking at?"}
-This is a [Quarto](https://quarto.org/) Markdown Document (.qmd), opened via the [Positron](https://positron.posit.co/) IDE. From it, we are able to run lines of [R code](https://www.r-project.org/), allowing us to utilize additional troubleshooting and signature visualization tools that we can be use to tackle the more problematic of our encountered unmixing issues. 
+This is a [Quarto](https://quarto.org/) Markdown Document (.qmd), opened via the [Positron](https://positron.posit.co/) IDE. From it, we are able to run lines of [R code](https://www.r-project.org/), allowing us to utilize additional troubleshooting and signature visualization tools that can be use to tackle the more problematic unmixing issues. 
 :::
 
 :::{.callout-tip title="Workstation Set Up"}
-If you would like to follow along, please complete the [Workstation Setup](https://umgcccfcsr.github.io/CytometryInR/course/00_WorkstationSetup/) instructions for your respective computer operating system.  If you want to learn more about our Cytometry in R course, click [here](https://umgcccfcsr.github.io/CytometryInR/)
+If you would like to follow along on your own computer, please complete the [Workstation Setup](https://umgcccfcsr.github.io/CytometryInR/course/00_WorkstationSetup/) instructions for your respective computer operating system.  If you want to learn more about our free Cytometry in R course, click [here](https://umgcccfcsr.github.io/CytometryInR/)
 :::
-For those who are 
+
 
 # Getting Started
 
+Set up for a new experiment folder, and designate the correct instrument
+
 ```{r}
 FolderName <- "001A"
-InstrumentNumberDetectors <- 64
+InstrumentNumberDetectors <- 64     # Aurora 3: 38; Aurora 4: 54; Aurora 5: 64
 ```
 
 ## Set Up
@@ -44,6 +46,7 @@ remotes::install_github("DavidRach/Luciernaga")
 #| message: FALSE
 library(Luciernaga)
 library(dplyr)
+library(ggplot2)
 ```
 
 ```{r}
@@ -83,9 +86,10 @@ purrr::walk(.x=SpectroFloZips[1], .f=AllUsers, OutPath=DataFolder)
 ExptFiles <- list.files(DataFolder, pattern=".Expt", full.names=TRUE)
 ThePanel <- purrr::map(.x=ExptFiles, .f=AntibodyLibrary)[[1]]
 ThePanel <- ThePanel |> select(Fluorophore, Antigen) |> mutate(Day=1)
+# ThePanel
 ```
 
-Fixing Fluorophore Typos
+Fix any fluorophore names that are abbreviated or mispelled
 
 ```{r}
 ThePanel <- ThePanel |> mutate(Fluorophore = case_when(
@@ -95,6 +99,7 @@ ThePanel <- ThePanel |> mutate(Fluorophore = case_when(
 ))
 ```
 
+Visualize the panel by laser and wavelength
 
 ```{r}
 #| code-fold: TRUE
@@ -108,6 +113,8 @@ Table
 
 ## Signatures
 
+Proceed to visualize the normalized fluorescent signatures
+
 ```{r}
 #| code-fold: TRUE
 #| message: FALSE
@@ -115,14 +122,68 @@ Table
 TheseFluorophores <- ThePanel |> pull(Fluorophore)
 
 ReferenceData <- Luciernaga:::InstrumentReferences(InstrumentNumberDetectors) |>
-     filter(Fluorophore %in% TheseFluorophores) |> select(Fluorophore, Detector, AdjustedY) |>
+     filter(Fluorophore %in% TheseFluorophores) |> select(Fluorophore, Detector, AdjustedY) 
+
+DetectorOrder <- ReferenceData |> pull(Detector) |> unique()
+
+FluorophoreOrder1 <- ReferenceData |> group_by(Fluorophore) |>
+     arrange(desc(AdjustedY)) |> slice(1)
+
+FluorophoreOrder1$Detector  <- factor(FluorophoreOrder1$Detector, levels=DetectorOrder)
+
+CorrectFluorophoreOrder <- FluorophoreOrder1 |> arrange(Detector) |> pull(Fluorophore)
+
+ReferenceData <- ReferenceData |>
      tidyr::pivot_wider(names_from = "Detector", values_from="AdjustedY")
 
-ReferenceData$Fluorophore <- factor(ReferenceData$Fluorophore, levels=TheseFluorophores)
+ReferenceData$Fluorophore <- factor(ReferenceData$Fluorophore, levels=CorrectFluorophoreOrder)
+
 ReferenceData <- ReferenceData|> arrange(Fluorophore)
 
 Plots <- VisualizeSignatures(data=ReferenceData,
  columnname="Fluorophore", Normalize = FALSE)
+```
 
+```{r}
+#| code-fold: TRUE
 plotly::ggplotly(Plots)
 ```
+
+# Cosine Similarity
+
+Check how similar each fluorophore is to the others by looking at the cosine values. 
+
+```{r}
+#| code-fold: TRUE
+Plot <- Luciernaga_Cosine(data=ReferenceData, limitlow = 0.5, limithigh = 1, rearrange = FALSE)
+StoreHere <- file.path(OutputsFolder, "CosinePlot.png")
+ggsave(plot=Plot, filename=StoreHere, width=7, height=7, units="in", dpi=600,)
+```
+
+![](outputs/CosinePlot.png)
+
+# Unmixing-dependent Spread Collinearity
+
+Visualize neighborhoods where the overlap is likely to cause issues if any additional uncertainty is present. 
+
+```{r}
+#| code-fold: TRUE
+OldHotspot <- Hotspots(data=ReferenceData,
+ fileName="PanelHotspot",
+ outpath = OutputsFolder,
+ returnType="plot")
+```
+
+![](outputs/PanelHotspot.png)
+
+# Complexity Index Kappa
+
+```{r}
+#| code-fold: TRUE
+ReferenceMatrix <- ReferenceData |> select(where(is.numeric)) |> as.matrix()
+#nrow(CellsMatrix)
+
+kappa(ReferenceMatrix, exact=TRUE)
+```
+
+
