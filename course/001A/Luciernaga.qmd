@@ -301,9 +301,8 @@ ggsave(plot=Plot, filename=StoreHere, width=12, height=12, units="in", dpi=600,)
 # Concatenate AF
 
 ```{r}
-Concatenate(gs=UnstainedGatingSet, subset="root", addon="", DownsampleCount=10000000,
-  desiredCols=c("name"), returnType="fcs", filename = "UnstainedConcatenated",
-  StorageLocation = DataFolder, inverse.transform=FALSE)
+ConcatenateUnstained(gs=UnstainedGatingSet, subset="root", addon="", DownsampleCount=10000000,
+  returnType="fcs", filename = "UnstainedConcatenated", StorageLocation = DataFolder, inverse.transform=FALSE)
 ```
 
 # Break the Glass - Signatures
