@@ -33,8 +33,8 @@ QuickAFSignature <- function(x, subset="root", inverse.transform=FALSE,
     TheName <- gsub(".fcs", "", TheName)
   } else {TheName <- name}
 
-  PositiveSignature <- PositiveSignature |> dplyr::mutate(Fluorophore=TheName) |>
-    dplyr::relocate(Fluorophore, .before=1)
+  PositiveSignature <- PositiveSignature |> dplyr::mutate(Fluorophore=TheName, Antigen=TheName) |>
+    dplyr::relocate(Fluorophore, Antigen, .before=1)
 
   return(PositiveSignature)
 }

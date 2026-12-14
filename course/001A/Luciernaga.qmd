@@ -445,25 +445,80 @@ MultiAF <- file.path(DataFolder, "MultiUnstainedSpectroFlo")
 MultiAF_files <- list.files(MultiAF, full.names=TRUE, pattern=".fcs")
 MultiAF_files
 
-UV7 <- QuickAFSignature(x=MultiAF_files[1], name="UV7")
-V7 <- QuickAFSignature(x=MultiAF_files[2], name="V7")
+UV7 <- QuickAFSignature(x=MultiAF_files[1], name="AF_UV7")
+V7 <- QuickAFSignature(x=MultiAF_files[2], name="AF_V7")
 
 UpdatedSignatureMatrix <- bind_rows(WideCSV1, UV7, V7)
 ```
 
 ```{r}
+DropOneUnmixing <- function(x, SignatureData, keepThis="BV570", OutPath){
 
-x <- TheSamples[1]
-SignatureData <- UpdatedSignatureMatrix
+  TheseFluorophores <- SignatureData |> dplyr::pull(Fluorophore)
+  TheseFluorophores <- TheseFluorophores[!stringr::str_detect(TheseFluorophores, keepThis)]
 
-DropOneUnmixing <- function(x, SignatureData, keepThis="BV570"){
+  # i <- TheseFluorophores[1]
+  for (i in TheseFluorophores){
 
-TheseFluorophores <- SignatureData |> dplyr::pull(Fluorophore)
-TheseFluorophores <- TheseFluorophores[!stringr::str_detect(TheseFluorophores, keepThis)]
+  VariantData <- SignatureData |> dplyr::filter(!Fluorophore %in% i)
 
+  Plot <- purrr::map(.x=x, .f=OldFashionedUnmix, 
+      SignatureData=VariantData, returnType="residuals")[[1]]
 
-ResidualPlots <- purrr::map(.x=x, .f=OldFashionedUnmix, 
-    SignatureData=UpdatedSignatureMatrix, returnType="residuals")[[1]]
+  FCSFileName <- basename(x)
+  FCSFileName <- gsub(".fcs", "", FCSFileName)
+  TheFileName <- paste0(FCSFileName, "_No", i, "_ResidualPlot.png")
+  StoreHere <- file.path(OutPath, TheFileName)
+  ggsave(plot=Plot, filename=StoreHere, width=6, height=4, units="in", dpi=600)
+
+  addon <- paste0("_No", i)
+
+  purrr::walk(.x=x, .f=OldFashionedUnmix, 
+      SignatureData=VariantData, returnType="fcs",
+      addon=addon, outpath=OutPath)
+
+  }
 
 }
+```
+
+```{r}
+DropOneFolder <- file.path(DataFolder, "DropOneIteration")
+if (!dir.exists(DropOneFolder)){dir.create(DropOneFolder)}
+
+DropOneUnmixing(x=TheSamples[1], OutPath = DropOneFolder,
+ keepThis="BV570", SignatureData = UpdatedSignatureMatrix)
+```
+
+```{r}
+DropOneFiles <- list.files(DropOneFolder, pattern=".fcs", full.names=TRUE)
+```
+
+```{r}
+DropOnePlots <- function(x, yAxis="BV570-A", OutPath){
+
+  TheCytoset <- flowWorkspace::load_cytoset_from_fcs(x,
+  truncate_max_range=FALSE, transformation=FALSE)
+  TheGatingSet <- flowWorkspace::GatingSet(TheCytoset)
+
+  SFC_Parameters <- colnames(TheGatingSet)
+  FluorophoresOnly <- SFC_Parameters[!stringr::str_detect(SFC_Parameters, "FSC|SSC|Time")]
+  Biexponential <-  flowWorkspace::flowjo_biexp_trans(channelRange=4096,
+  maxValue=4194304, pos=5.62, neg=0, widthBasis=-1000)
+  MyBiexTransform <- flowWorkspace::transformerList(FluorophoresOnly, Biexponential)
+  flowWorkspace::transform(TheGatingSet, MyBiexTransform)
+
+  OneByNs <- Luciernaga::Utility_NbyNPlots(x=TheGatingSet[[1]],
+    sample.name = "GUID", removestrings = ".fcs",
+    marginsubset = "root", gatesubset = "root",
+    ycolumn = yAxis, bins = 500,
+    returntype="pdf", outpath=OutPath)
+}
+```
+
+```{r}
+DropOnePlotPath <- file.path(OutputsFolder, "DropOnes")
+if (!dir.exists(DropOnePlotPath)){dir.create(DropOnePlotPath)}
+
+purrr::walk(.x=DropOneFiles, .f=DropOnePlots, yAxis="BV570-A", OutPath=DropOnePlotPath)
 ```
