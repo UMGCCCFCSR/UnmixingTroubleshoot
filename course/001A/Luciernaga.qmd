@@ -301,6 +301,7 @@ ggsave(plot=Plot, filename=StoreHere, width=12, height=12, units="in", dpi=600,)
 # Concatenate AF
 
 ```{r}
+#| eval: FALSE
 ConcatenateUnstained(gs=UnstainedGatingSet, subset="root", addon="", DownsampleCount=10000000,
   returnType="fcs", filename = "UnstainedConcatenated", StorageLocation = DataFolder, inverse.transform=FALSE)
 ```
@@ -435,4 +436,34 @@ plotly::ggplotly(Plot)
 Plot <- Luciernaga::QC_ReferenceLibrary("cFluor BYG750", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
 
 plotly::ggplotly(Plot)
+```
+
+# Hail Mary
+
+```{r}
+MultiAF <- file.path(DataFolder, "MultiUnstainedSpectroFlo")
+MultiAF_files <- list.files(MultiAF, full.names=TRUE, pattern=".fcs")
+MultiAF_files
+
+UV7 <- QuickAFSignature(x=MultiAF_files[1], name="UV7")
+V7 <- QuickAFSignature(x=MultiAF_files[2], name="V7")
+
+UpdatedSignatureMatrix <- bind_rows(WideCSV1, UV7, V7)
+```
+
+```{r}
+
+x <- TheSamples[1]
+SignatureData <- UpdatedSignatureMatrix
+
+DropOneUnmixing <- function(x, SignatureData, keepThis="BV570"){
+
+TheseFluorophores <- SignatureData |> dplyr::pull(Fluorophore)
+TheseFluorophores <- TheseFluorophores[!stringr::str_detect(TheseFluorophores, keepThis)]
+
+
+ResidualPlots <- purrr::map(.x=x, .f=OldFashionedUnmix, 
+    SignatureData=UpdatedSignatureMatrix, returnType="residuals")[[1]]
+
+}
 ```
