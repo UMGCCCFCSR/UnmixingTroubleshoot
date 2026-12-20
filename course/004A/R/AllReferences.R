@@ -23,16 +23,13 @@ ReferencesLocate <- function(x, OutPath, ThisOne){
   if(!dir.exists(StoreHere)){dir.create(StoreHere)}
 
   ZipContents <- unzip(x, list = TRUE)$Name
-
   IsFCS <- grepl("\\.fcs$", ZipContents, ignore.case = TRUE)
-
-  IsRefCells <- startsWith(ZipContents, "Raw\\Reference Group\\") &
+  IsRefCells <- startsWith(ZipContents, "Raw/Reference Group/") &
                 grepl("(Cells)", ZipContents, fixed = TRUE)
-
-  IsUnstained <- startsWith(ZipContents, "Raw\\") &
-                grepl("unstained", ZipContents, ignore.case = TRUE)
-
+  IsUnstained <- startsWith(ZipContents, "Raw/") &
+                grepl("nstained", ZipContents, ignore.case = TRUE)
   RefFiles <- ZipContents[IsFCS & (IsRefCells | IsUnstained)]
+  RefFiles
   
   if (!is.null(ThisOne)){
     RefFiles <- RefFiles[grepl(ThisOne, RefFiles, fixed = TRUE)]

@@ -89,6 +89,23 @@ ExptFiles <- list.files(DataFolder, pattern=".Expt", full.names=TRUE)
 
 # x <- ExptFiles[1]
 ThePanel <- purrr::map(.x=ExptFiles, .f=AntibodyLibrary)[[1]]
+
+if (is.null(ThePanel)){
+  FullStainedPath <- file.path(DataFolder, "FullStained")
+  if(!dir.exists(FullStainedPath)){dir.create(FullStainedPath)}
+
+  # x <- SpectroFloZips[1]
+  purrr::walk(.x=SpectroFloZips, .f=FullStainedLocate,
+   OutPath=FullStainedPath, ThisOne=NULL)
+  fcs_files <- list.files(FullStainedPath, full.names=TRUE,
+   pattern=".fcs", recursive=TRUE)
+  ff <- flowCore::read.FCS(fcs_files[1])
+  ThePanel <- flowCore::parameters(ff)@data |> dplyr::select(name, desc)
+  rownames(ThePanel) <- NULL
+  ThePanel <- ThePanel |> dplyr::rename(Fluorophore=name, Antigen=desc)
+  ThePanel$Fluorophore <- gsub("-A$", "", ThePanel$Fluorophore)
+}
+
 ThePanel <- ThePanel |> select(Fluorophore, Antigen) |> mutate(Day=1)
 # ThePanel
 ```
@@ -97,8 +114,8 @@ Fix any fluorophore names that are abbreviated or mispelled
 
 ```{r}
 ThePanel <- ThePanel |> mutate(Fluorophore = case_when(
-    Fluorophore == "AF 647" ~ "Alexa Fluor 647",
-    Fluorophore == "AF 700" ~ "Alexa Fluor 700",
+    Fluorophore == "Spark 550" ~ "Spark Blue 550",
+    Fluorophore == "PE-Vio770" ~ "PE-Vio 770",
     TRUE ~ Fluorophore
 ))
 ```
@@ -199,7 +216,9 @@ if(!dir.exists(UnstainedPath)){dir.create(UnstainedPath)}
 
 Fluorophore <- "nstained"
 
-purrr::walk(.x=SpectroFloZips, .f=ReferencesLocate, OutPath=UnstainedPath, ThisOne=Fluorophore)
+# x <- SpectroFloZips[1]
+purrr::walk(.x=SpectroFloZips, .f=ReferencesLocate,
+ OutPath=UnstainedPath, ThisOne=Fluorophore)
 ```
 
 ```{r}
@@ -303,7 +322,7 @@ ggsave(plot=Plot, filename=StoreHere, width=12, height=12, units="in", dpi=600,)
 # Concatenate AF
 
 ```{r}
-#| eval: FALSE
+#| eval: TRUE
 ConcatenateUnstained(gs=UnstainedGatingSet, subset="root", addon="", DownsampleCount=10000000,
   returnType="fcs", filename = "UnstainedConcatenated", StorageLocation = DataFolder, inverse.transform=FALSE)
 ```
@@ -326,8 +345,8 @@ AFOverlap <- list.files(path=FileLocation, pattern=pattern,
 Luciernaga::Luciernaga_QC(x=FileGatingSet, desiredAF = "B3-A",
                     subsets="root", removestrings=".fcs",
                     sample.name="GUID", unmixingcontroltype = "cells",
-                    Unstained = TRUE, ratiopopcutoff = 0.001,
-                    Verbose = FALSE, minimalfcscutoff=0.001,
+                    Unstained = TRUE, ratiopopcutoff = 0.01,
+                    Verbose = FALSE, minimalfcscutoff=0.01,
                     AFOverlap = AFOverlap, stats = "median",
                     ExportType = "fcs", SignatureReturnNow = FALSE,
                     outpath = LuciernagaFolder, inverse.transform = FALSE,
