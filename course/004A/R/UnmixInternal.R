@@ -245,24 +245,3 @@ UnmixedParameterUpdate <- function(OldParameters, NewExprs){
 	return(UpdatedParameters)
 }
 
-#' Takes lsfit output, retrieves and plots the residuals
-#' 
-#' @param LeastSquaresList The returned list from lsfit
-#' 
-ResidualPlots <- function(LeastSquaresList){
-    library(ggplot2)
-
-    residuals <- LeastSquaresList$residual
-
-    ResidualsDF <- data.frame(
-    obs = seq_len(nrow(residuals)), # Vector length residual rows ("Detectors")
-    rms = sqrt(rowMeans(residuals^2)) # root-mean-square of the fit residuals
-    )
-
-    Plot <- ggplot(ResidualsDF, aes(x = obs, y = rms)) +
-    geom_segment(aes(xend = obs, yend = 0)) +
-    labs(title = "RMS residual per observation",
-     x = "Observation index", y = "RMS residual") +
-    theme_minimal()
-    Plot
-}

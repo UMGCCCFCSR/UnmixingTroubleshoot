@@ -479,6 +479,7 @@ UpdatedSignatureMatrix <- bind_rows(WideCSV1, UV7, V7)
 ```
 
 ```{r}
+#| eval: FALSE
 DropOneUnmixing <- function(x, SignatureData, keepThis="BV570", OutPath){
 
   TheseFluorophores <- SignatureData |> dplyr::pull(Fluorophore)
@@ -510,6 +511,7 @@ DropOneUnmixing <- function(x, SignatureData, keepThis="BV570", OutPath){
 ```
 
 ```{r}
+#| eval: FALSE
 DropOneFolder <- file.path(DataFolder, "DropOneIteration")
 if (!dir.exists(DropOneFolder)){dir.create(DropOneFolder)}
 
@@ -518,10 +520,12 @@ DropOneUnmixing(x=TheSamples[1], OutPath = DropOneFolder,
 ```
 
 ```{r}
+#| eval: FALSE
 DropOneFiles <- list.files(DropOneFolder, pattern=".fcs", full.names=TRUE)
 ```
 
 ```{r}
+#| eval: FALSE
 DropOnePlots <- function(x, yAxis="BV570-A", OutPath){
 
   TheCytoset <- flowWorkspace::load_cytoset_from_fcs(x,
@@ -544,6 +548,7 @@ DropOnePlots <- function(x, yAxis="BV570-A", OutPath){
 ```
 
 ```{r}
+#| eval: FALSE
 DropOnePlotPath <- file.path(OutputsFolder, "DropOnes")
 if (!dir.exists(DropOnePlotPath)){dir.create(DropOnePlotPath)}
 

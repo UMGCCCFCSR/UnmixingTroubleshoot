@@ -1,7 +1,7 @@
 ---
 title: "Luciernaga Checks"
 author: David Rach
-date: 12-10-2026
+date: 12-20-2026
 format: html
 toc: true
 toc-depth: 5
@@ -104,6 +104,7 @@ if (is.null(ThePanel)){
   rownames(ThePanel) <- NULL
   ThePanel <- ThePanel |> dplyr::rename(Fluorophore=name, Antigen=desc)
   ThePanel$Fluorophore <- gsub("-A$", "", ThePanel$Fluorophore)
+  ThePanel <- ThePanel |> dplyr::filter(!stringr::str_detect(Fluorophore, "FSC|SSC|Time"))
 }
 
 ThePanel <- ThePanel |> select(Fluorophore, Antigen) |> mutate(Day=1)
@@ -323,11 +324,13 @@ ggsave(plot=Plot, filename=StoreHere, width=12, height=12, units="in", dpi=600,)
 
 ```{r}
 #| eval: TRUE
+#| code-fold: TRUE
 ConcatenateUnstained(gs=UnstainedGatingSet, subset="root", addon="", DownsampleCount=10000000,
   returnType="fcs", filename = "UnstainedConcatenated", StorageLocation = DataFolder, inverse.transform=FALSE)
 ```
 
 ```{r}
+#| code-fold: TRUE
 ThisFile <- file.path(DataFolder, "UnstainedConcatenated.fcs")
 LuciernagaFolder <- file.path(DataFolder, "Luciernaga")
 if(!dir.exists(LuciernagaFolder)){dir.create(LuciernagaFolder)}
@@ -337,12 +340,13 @@ FileGatingSet <- GatingSet(FileSet)
 ```
 
 ```{r}
+#| code-fold: TRUE
 FileLocation <- system.file("extdata", package = "Luciernaga")
 pattern = "AutofluorescentOverlaps.csv"
 AFOverlap <- list.files(path=FileLocation, pattern=pattern,
                         full.names = TRUE)
 
-Luciernaga::Luciernaga_QC(x=FileGatingSet, desiredAF = "B3-A",
+Output <- Luciernaga::Luciernaga_QC(x=FileGatingSet, desiredAF = "B3-A",
                     subsets="root", removestrings=".fcs",
                     sample.name="GUID", unmixingcontroltype = "cells",
                     Unstained = TRUE, ratiopopcutoff = 0.01,
@@ -350,7 +354,7 @@ Luciernaga::Luciernaga_QC(x=FileGatingSet, desiredAF = "B3-A",
                     AFOverlap = AFOverlap, stats = "median",
                     ExportType = "fcs", SignatureReturnNow = FALSE,
                     outpath = LuciernagaFolder, inverse.transform = FALSE,
-                    experiment="HSPC", condition="All", NegativeType = "artificial",
+                    experiment="Tcell", condition="Panel1", NegativeType = "artificial",
                     TotalNegatives=400)
 ```
 
@@ -388,14 +392,14 @@ Name fix
 #| code-fold: TRUE
 
 WideCSV <- WideCSV |> mutate(Fluorophore = case_when(
-    Fluorophore == "AF 647" ~ "Alexa Fluor 647",
-    Fluorophore == "AF 700" ~ "Alexa Fluor 700",
+    Fluorophore == "Spark 550" ~ "Spark Blue 550",
+    Fluorophore == "PE-Vio770" ~ "PE-Vio 770",
     TRUE ~ Fluorophore
 ))
 
 WideCSV2 <- WideCSV1 |> mutate(Fluorophore = case_when(
-    Fluorophore == "AF 647" ~ "Alexa Fluor 647",
-    Fluorophore == "AF 700" ~ "Alexa Fluor 700",
+    Fluorophore == "Spark 550" ~ "Spark Blue 550",
+    Fluorophore == "PE-Vio770" ~ "PE-Vio 770",
     TRUE ~ Fluorophore
 ))
 
@@ -425,11 +429,24 @@ Utility_Patchwork(x=ComparisonPlots, filename="SignatureComparisons",
 
 ```{r}
 #| code-fold: TRUE
+  FullStainedPath <- file.path(DataFolder, "FullStained")
+  if(!dir.exists(FullStainedPath)){dir.create(FullStainedPath)}
+
+  # x <- SpectroFloZips[1]
+  purrr::walk(.x=SpectroFloZips, .f=FullStainedRawLocate,
+   OutPath=FullStainedPath, ThisOne=NULL)
+  fcs_files <- list.files(FullStainedPath, full.names=TRUE,
+   pattern=".fcs", recursive=TRUE)
+```
+
+```{r}
+#| code-fold: TRUE
 WideCSV1 <- WideCSV1 |>
   dplyr::rename_with(~ paste0(.x, "-A"), .cols = where(is.numeric))
 
-fcs_files <- list.files(DataFolder, pattern="fcs", full.names=TRUE)
-TheUnstained <- fcs_files[stringr::str_detect(fcs_files, "nstained")]
+fcs_files <- list.files(FullStainedPath, pattern="fcs",
+ full.names=TRUE, recursive=TRUE)
+#TheUnstained <- fcs_files[stringr::str_detect(fcs_files, "nstained")]
 TheSamples <- fcs_files[!stringr::str_detect(fcs_files, "nstained")]
 
 ResidualPlots <- purrr::map(.x=TheSamples[1], .f=OldFashionedUnmix, 
@@ -473,6 +490,7 @@ plotly::ggplotly(MaybeThis[[2]])
 ```
 
 ```{r}
+#| eval: FALSE
 #| code-fold: TRUE
 Plot <- Luciernaga::QC_ReferenceLibrary("BUV737", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
 
@@ -480,6 +498,7 @@ plotly::ggplotly(Plot)
 ```
 
 ```{r}
+#| eval: FALSE
 #| code-fold: TRUE
 Plot <- Luciernaga::QC_ReferenceLibrary("cFluor BYG750", returnPlots = TRUE, NumberDetectors=InstrumentNumberDetectors)[[2]]
 
@@ -489,6 +508,8 @@ plotly::ggplotly(Plot)
 # Drop-One Unmixing
 
 ```{r}
+#| eval: FALSE
+#| code-fold: TRUE
 MultiAF <- file.path(DataFolder, "MultiUnstainedSpectroFlo")
 MultiAF_files <- list.files(MultiAF, full.names=TRUE, pattern=".fcs")
 MultiAF_files
@@ -500,6 +521,8 @@ UpdatedSignatureMatrix <- bind_rows(WideCSV1, UV7, V7)
 ```
 
 ```{r}
+#| eval: FALSE
+#| code-fold: TRUE
 DropOneUnmixing <- function(x, SignatureData, keepThis="BV570", OutPath){
 
   TheseFluorophores <- SignatureData |> dplyr::pull(Fluorophore)
@@ -531,6 +554,8 @@ DropOneUnmixing <- function(x, SignatureData, keepThis="BV570", OutPath){
 ```
 
 ```{r}
+#| eval: FALSE
+#| code-fold: TRUE
 DropOneFolder <- file.path(DataFolder, "DropOneIteration")
 if (!dir.exists(DropOneFolder)){dir.create(DropOneFolder)}
 
@@ -539,10 +564,14 @@ DropOneUnmixing(x=TheSamples[1], OutPath = DropOneFolder,
 ```
 
 ```{r}
+#| eval: FALSE
+#| code-fold: TRUE
 DropOneFiles <- list.files(DropOneFolder, pattern=".fcs", full.names=TRUE)
 ```
 
 ```{r}
+#| eval: FALSE
+#| code-fold: TRUE
 DropOnePlots <- function(x, yAxis="BV570-A", OutPath){
 
   TheCytoset <- flowWorkspace::load_cytoset_from_fcs(x,
@@ -565,6 +594,8 @@ DropOnePlots <- function(x, yAxis="BV570-A", OutPath){
 ```
 
 ```{r}
+#| eval: FALSE
+#| code-fold: TRUE
 DropOnePlotPath <- file.path(OutputsFolder, "DropOnes")
 if (!dir.exists(DropOnePlotPath)){dir.create(DropOnePlotPath)}
 

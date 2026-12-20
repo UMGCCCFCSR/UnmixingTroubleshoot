@@ -1,5 +1,26 @@
 [
   {
+    "objectID": "course/004A/Luciernaga.html",
+    "href": "course/004A/Luciernaga.html",
+    "title": "Luciernaga Checks",
+    "section": "",
+    "text": "TipWhat am I looking at?\n\n\n\nThis is a Quarto Markdown Document (.qmd), opened via the Positron IDE. From it, we are able to run lines of R code, allowing us to utilize additional troubleshooting and signature visualization tools that can be use to tackle the more problematic unmixing issues.\n\n\n\n\n\n\n\n\nTipWorkstation Set Up\n\n\n\nIf you would like to follow along on your own computer, please complete the Workstation Setup instructions for your respective computer operating system. If you want to learn more about our free Cytometry in R course, click here"
+  },
+  {
+    "objectID": "course/004A/Luciernaga.html#set-up",
+    "href": "course/004A/Luciernaga.html#set-up",
+    "title": "Luciernaga Checks",
+    "section": "Set Up",
+    "text": "Set Up\n\n\nCode\ninstall.packages(\"remotes\")\ninstall.packages(\"BiocManager\")\ninstall.packages(\"dplyr\")\ninstall.packages(\"purrr\")\nremotes::install_github(\"DavidRach/Luciernaga\")\n\n# options(timeout = 600)\n\n\n\n\nCode\nlibrary(Luciernaga)\nlibrary(dplyr)\nlibrary(ggplot2)\n\n\n\n\nCode\nStorageLocation &lt;- file.path(\"C:\", \"Users\", \"User\",\n \"Desktop\", \"UnmixingTroubleshoot\", FolderName)\n\nOutputLocation &lt;- file.path(\"C:\", \"Users\", \"User\",\n \"Documents\", \"UnmixingTroubleshoot\", \"course\", FolderName)\n\nDataFolder &lt;- file.path(OutputLocation, \"data\")\nOutputsFolder &lt;- file.path(OutputLocation, \"outputs\")\nRFolder &lt;- file.path(OutputLocation, \"R\")\n\n\n\n\nCode\nSpectroFloZips &lt;- list.files(StorageLocation, pattern=\".zip\", full.names=TRUE)\n\n\n\n\nCode\nScriptFunctions &lt;- list.files(RFolder, pattern=\".R\", full.names=TRUE)\npurrr::walk(.x=ScriptFunctions, .f=source)\n\n\n\n\nCode\npurrr::walk(.x=SpectroFloZips[1], .f=AllUsers, OutPath=DataFolder)\n\n\n\n\nCode\nExptFiles &lt;- list.files(DataFolder, pattern=\".Expt\", full.names=TRUE)\n\n# x &lt;- ExptFiles[1]\nThePanel &lt;- purrr::map(.x=ExptFiles, .f=AntibodyLibrary)[[1]]\n\nif (is.null(ThePanel)){\n  FullStainedPath &lt;- file.path(DataFolder, \"FullStained\")\n  if(!dir.exists(FullStainedPath)){dir.create(FullStainedPath)}\n\n  # x &lt;- SpectroFloZips[1]\n  purrr::walk(.x=SpectroFloZips, .f=FullStainedLocate,\n   OutPath=FullStainedPath, ThisOne=NULL)\n  fcs_files &lt;- list.files(FullStainedPath, full.names=TRUE,\n   pattern=\".fcs\", recursive=TRUE)\n  ff &lt;- flowCore::read.FCS(fcs_files[1])\n  ThePanel &lt;- flowCore::parameters(ff)@data |&gt; dplyr::select(name, desc)\n  rownames(ThePanel) &lt;- NULL\n  ThePanel &lt;- ThePanel |&gt; dplyr::rename(Fluorophore=name, Antigen=desc)\n  ThePanel$Fluorophore &lt;- gsub(\"-A$\", \"\", ThePanel$Fluorophore)\n  ThePanel &lt;- ThePanel |&gt; dplyr::filter(!stringr::str_detect(Fluorophore, \"FSC|SSC|Time\"))\n}\n\nThePanel &lt;- ThePanel |&gt; select(Fluorophore, Antigen) |&gt; mutate(Day=1)\n# ThePanel\n\n\nFix any fluorophore names that are abbreviated or mispelled\n\nThePanel &lt;- ThePanel |&gt; mutate(Fluorophore = case_when(\n    Fluorophore == \"Spark 550\" ~ \"Spark Blue 550\",\n    Fluorophore == \"PE-Vio770\" ~ \"PE-Vio 770\",\n    TRUE ~ Fluorophore\n))\n\nVisualize the panel by laser and wavelength\n\n\nCode\nTable &lt;- FluorophoreMatrix(ThePanel, NumberDetectors = InstrumentNumberDetectors)\n\n\n\n\n\n\n\n\n\n\nD\nWV\nFluorophore\nAntigen\nD\nFluorophore\nAntigen\nD\nFluorophore\nAntigen\nD\nFluorophore\nAntigen\n\n\n\n\nUV1\n373\n\n\n\n\n\n\n\n\n\n\n\n\n\nUV2\n388\nBUV395\nCD62L\n\n\n\n\n\n\n\n\n\n\n\nUV3\n428\n\n\nV1\nBV421\nCD127\n\n\n\n\n\n\n\n\nUV4\n443\n\n\nV2\n\n\n\n\n\n\n\n\n\n\nUV5\n458\n\n\nV3\n\n\n\n\n\n\n\n\n\n\nUV6\n473\n\n\nV4\n\n\n\n\n\n\n\n\n\n\n\n508\n\n\nV5\nBV480\nCD161\nB1\n\n\n\n\n\n\n\nUV7\n514\nBUV496\nCD8\n\n\n\n\n\n\n\n\n\n\n\n\n525\n\n\nV6\n\n\nB2\n\n\n\n\n\n\n\nUV8\n542\n\n\nV7\nBV510\nCD45RA\nB3\nSpark Blue 550\nCD3\n\n\n\n\n\n\n581\n\n\nV8\n\n\nB4\nPE\nPD-1\n\n\n\n\n\nUV9\n582\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n598\n\n\nV9\n\n\nB5\n\n\n\n\n\n\n\nUV10\n613\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n615\n\n\nV10\nBV605\nCXCR5\nB6\nPE-CF594\nCD26\n\n\n\n\n\nUV11\n662\n\n\nV11\nBV650\nCCR7\nB7\n\n\nR1\nAPC\nCD39\n\n\n\n679\n\n\n\n\n\nB8\nPE-Cy5\nCD25\nR2\n\n\n\n\nUV12\n695\n\n\nV12\n\n\nB9\n\n\nR3\n\n\n\n\nUV13\n718\n\n\nV13\nBV711\nVa7.2\nB10\n\n\nR4\n\n\n\n\n\n738\n\n\n\n\n\nB11\n\n\nR5\n\n\n\n\nUV14\n750\nBUV737\nCXCR3\nV14\n\n\n\n\n\n\n\n\n\n\n\n760\n\n\n\n\n\nB12\n\n\nR6\nZombie NIR\nL/D\n\n\nUV15\n781\n\n\nV15\nBV786\nCCR6\nB13\nPE-Vio 770\nHLA-DR\nR7\n\n\n\n\nUV16\n812\nBUV805\nCD4\nV16\n\n\nB14\n\n\nR8\nAPC-Fire 810\nCD38"
+  },
+  {
+    "objectID": "course/004A/Luciernaga.html#signatures",
+    "href": "course/004A/Luciernaga.html#signatures",
+    "title": "Luciernaga Checks",
+    "section": "Signatures",
+    "text": "Signatures\nProceed to visualize the normalized fluorescent signatures\n\n\nCode\nTheseFluorophores &lt;- ThePanel |&gt; pull(Fluorophore)\n\nReferenceData &lt;- Luciernaga:::InstrumentReferences(InstrumentNumberDetectors) |&gt;\n     filter(Fluorophore %in% TheseFluorophores) |&gt; select(Fluorophore, Detector, AdjustedY) \n\nDetectorOrder &lt;- ReferenceData |&gt; pull(Detector) |&gt; unique()\n\nFluorophoreOrder1 &lt;- ReferenceData |&gt; group_by(Fluorophore) |&gt;\n     arrange(desc(AdjustedY)) |&gt; slice(1)\n\nFluorophoreOrder1$Detector  &lt;- factor(FluorophoreOrder1$Detector, levels=DetectorOrder)\n\nCorrectFluorophoreOrder &lt;- FluorophoreOrder1 |&gt; arrange(Detector) |&gt; pull(Fluorophore)\n\nReferenceData &lt;- ReferenceData |&gt;\n     tidyr::pivot_wider(names_from = \"Detector\", values_from=\"AdjustedY\")\n\nReferenceData$Fluorophore &lt;- factor(ReferenceData$Fluorophore, levels=CorrectFluorophoreOrder)\n\nReferenceData &lt;- ReferenceData|&gt; arrange(Fluorophore)\n\nPlots &lt;- VisualizeSignatures(data=ReferenceData,\n columnname=\"Fluorophore\", Normalize = FALSE)\n\n\n\n\nCode\nplotly::ggplotly(Plots)"
+  },
+  {
     "objectID": "course/003A/Luciernaga.html",
     "href": "course/003A/Luciernaga.html",
     "title": "Luciernaga Checks",
@@ -87,5 +108,12 @@
     "title": "Luciernaga Checks",
     "section": "Signatures",
     "text": "Signatures\nProceed to visualize the normalized fluorescent signatures\n\n\nCode\nTheseFluorophores &lt;- ThePanel |&gt; pull(Fluorophore)\n\nReferenceData &lt;- Luciernaga:::InstrumentReferences(InstrumentNumberDetectors) |&gt;\n     filter(Fluorophore %in% TheseFluorophores) |&gt; select(Fluorophore, Detector, AdjustedY) \n\nDetectorOrder &lt;- ReferenceData |&gt; pull(Detector) |&gt; unique()\n\nFluorophoreOrder1 &lt;- ReferenceData |&gt; group_by(Fluorophore) |&gt;\n     arrange(desc(AdjustedY)) |&gt; slice(1)\n\nFluorophoreOrder1$Detector  &lt;- factor(FluorophoreOrder1$Detector, levels=DetectorOrder)\n\nCorrectFluorophoreOrder &lt;- FluorophoreOrder1 |&gt; arrange(Detector) |&gt; pull(Fluorophore)\n\nReferenceData &lt;- ReferenceData |&gt;\n     tidyr::pivot_wider(names_from = \"Detector\", values_from=\"AdjustedY\")\n\nReferenceData$Fluorophore &lt;- factor(ReferenceData$Fluorophore, levels=CorrectFluorophoreOrder)\n\nReferenceData &lt;- ReferenceData|&gt; arrange(Fluorophore)\n\nPlots &lt;- VisualizeSignatures(data=ReferenceData,\n columnname=\"Fluorophore\", Normalize = FALSE)\n\n\n\n\nCode\nplotly::ggplotly(Plots)"
+  },
+  {
+    "objectID": "course/004A/index.html",
+    "href": "course/004A/index.html",
+    "title": "First Cytek Run",
+    "section": "",
+    "text": "Background\nThis\n\n\nGetting Started\nIs\n\n\nTake Away\nJust\n\n\nAdditional Resources\nBeginning\n\n\nEdit Notes"
   }
 ]
