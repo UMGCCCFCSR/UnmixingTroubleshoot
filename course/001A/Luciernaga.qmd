@@ -306,6 +306,33 @@ ConcatenateUnstained(gs=UnstainedGatingSet, subset="root", addon="", DownsampleC
   returnType="fcs", filename = "UnstainedConcatenated", StorageLocation = DataFolder, inverse.transform=FALSE)
 ```
 
+```{r}
+ThisFile <- file.path(DataFolder, "UnstainedConcatenated.fcs")
+LuciernagaFolder <- file.path(DataFolder, "Luciernaga")
+if(!dir.exists(LuciernagaFolder)){dir.create(LuciernagaFolder)}
+
+FileSet <- load_cytoset_from_fcs(ThisFile, transformation=FALSE, truncate_max_range = FALSE)
+FileGatingSet <- GatingSet(FileSet)
+```
+
+```{r}
+FileLocation <- system.file("extdata", package = "Luciernaga")
+pattern = "AutofluorescentOverlaps.csv"
+AFOverlap <- list.files(path=FileLocation, pattern=pattern,
+                        full.names = TRUE)
+
+Luciernaga::Luciernaga_QC(x=FileGatingSet, desiredAF = "B3-A",
+                    subsets="root", removestrings=".fcs",
+                    sample.name="GUID", unmixingcontroltype = "cells",
+                    Unstained = TRUE, ratiopopcutoff = 0.001,
+                    Verbose = FALSE, minimalfcscutoff=0.001,
+                    AFOverlap = AFOverlap, stats = "median",
+                    ExportType = "fcs", SignatureReturnNow = FALSE,
+                    outpath = LuciernagaFolder, inverse.transform = FALSE,
+                    experiment="HSPC", condition="All", NegativeType = "artificial",
+                    TotalNegatives=400)
+```
+
 # Break the Glass - Signatures
 
 ```{r}
@@ -438,7 +465,7 @@ Plot <- Luciernaga::QC_ReferenceLibrary("cFluor BYG750", returnPlots = TRUE, Num
 plotly::ggplotly(Plot)
 ```
 
-# Hail Mary
+# Drop-One Unmixing
 
 ```{r}
 MultiAF <- file.path(DataFolder, "MultiUnstainedSpectroFlo")
