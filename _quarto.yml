@@ -8,6 +8,7 @@ project:
     - 002A*
     - 003A*
     - 004A*
+    - 005A*
 execute:
   freeze: auto
 website:
