@@ -28,7 +28,7 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
      inkscape:zoom="0.71891835"
-     inkscape:cx="370.00029"
+     inkscape:cx="370.69578"
      inkscape:cy="441.63569"
      inkscape:window-width="1920"
      inkscape:window-height="1009"
@@ -114,8 +114,8 @@
        id="style1">.cls-1{fill:#2c2a29;}.cls-2{fill:#ffd200;}.cls-3{fill:#e21937;}</style><rect
        x="29.507111"
        y="580.30652"
-       width="967.83325"
-       height="151.46983"
+       width="983.86754"
+       height="198.40289"
        id="rect10-4" /><rect
        x="29.507111"
        y="580.30652"
@@ -426,21 +426,21 @@
        y="0"><tspan
          x="29.507812"
          y="616.90194"
-         id="tspan3"><tspan
+         id="tspan4"><tspan
            style="font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Normal'"
-           id="tspan2">Recorded: David Rach
+           id="tspan1">Recorded: David Rach
 </tspan></tspan><tspan
          x="29.507812"
          y="668.03299"
-         id="tspan8"><tspan
+         id="tspan7"><tspan
            style="font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Normal'"
-           id="tspan6">Edited: David Rach
+           id="tspan5">Edited: David Rach
 </tspan></tspan><tspan
          x="29.507812"
          y="719.16403"
-         id="tspan11"><tspan
+         id="tspan24"><tspan
    style="font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Normal'"
-   id="tspan9">Date: 2026-12-28</tspan>
+   id="tspan10">Date: 2026-12-28</tspan>
 </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.18362131,0,0,0.20388128,116.53862,-2.6101978)"
@@ -450,9 +450,9 @@
        y="0"><tspan
          x="29.507812"
          y="616.90194"
-         id="tspan13"><tspan
+         id="tspan26"><tspan
    style="font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Normal'"
-   id="tspan12">Data courtesy of Dr. Cristiana Cairo's Lab</tspan> 
+   id="tspan25">Data courtesy of Dr. Cristiana Cairo's Lab</tspan> 
 </tspan></text><text
        xml:space="preserve"
        transform="matrix(0.18362131,0,0,0.20388128,113.91673,29.677757)"
@@ -462,38 +462,51 @@
        y="0"><tspan
          x="29.507812"
          y="615.739"
-         id="tspan15"><tspan
+         id="tspan28"><tspan
            style="font-weight:bold;font-size:40.1119px;font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Bold'"
-           id="tspan14">Looking for unmixing 
+           id="tspan27">Looking for unmixing 
 </tspan></tspan><tspan
          x="29.507812"
          y="665.87889"
-         id="tspan17"><tspan
+         id="tspan30"><tspan
            style="font-weight:bold;font-size:40.1119px;font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Bold'"
-           id="tspan16">troubleshooting help?
+           id="tspan29">troubleshooting help?
 </tspan></tspan><tspan
          x="29.507812"
          y="716.01879"
-         id="tspan19"><tspan
+         id="tspan32"><tspan
            style="font-weight:bold;font-size:40.1119px;font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Bold'"
-           id="tspan18">Join the Cytometry Discord! </tspan></tspan></text><text
+           id="tspan31">Join the Cytometry Discord! </tspan></tspan></text><text
        xml:space="preserve"
-       transform="matrix(0.18362131,0,0,0.20388128,115.98427,-58.958529)"
+       transform="matrix(0.18362131,0,0,0.20388128,116.72033,-65.951094)"
        id="text9-2"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40.1119px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:start;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect10-4);display:inline;opacity:1;fill:#000000"
        x="247.1624"
        y="0"><tspan
          x="29.507812"
          y="616.90194"
-         id="tspan21"><tspan
+         id="tspan34"><tspan
            style="font-weight:bold;font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Bold'"
-           id="tspan20">Unmixing Troubleshoot # 5:
+           id="tspan33">Unmixing Troubleshoot # 5:
 </tspan></tspan><tspan
          x="29.507812"
          y="668.20474"
-         id="tspan23"><tspan
+         id="tspan36"><tspan
            style="font-weight:bold;font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Bold'"
-           id="tspan22">Gamma Delta T cell Culture</tspan></tspan></text><text
+           id="tspan35">Gamma Delta T cell Culture
+</tspan></tspan><tspan
+         x="29.507812"
+         y="719.50753"
+         id="tspan38"><tspan
+           style="font-weight:bold;font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Bold'"
+           id="tspan37">Autofluorescence
+</tspan></tspan><tspan
+         x="29.507812"
+         y="815.30429"
+         id="tspan40"><tspan
+           dx="0 28.967529 22.308327 13.357574"
+           style="font-weight:bold;font-family:'Times New Roman';-inkscape-font-specification:'Times New Roman, Bold'"
+           id="tspan39">Auto</tspan></tspan></text><text
        xml:space="preserve"
        transform="scale(0.26458333)"
        id="text1"
